@@ -1,4 +1,3 @@
 package mk.ukim.finki.wp.emtlab1.web.dto;
 
-
-public record AuthResponse(String token) {}
+public record AuthResponse(String token, String role) {}

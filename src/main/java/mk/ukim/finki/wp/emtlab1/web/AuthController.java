@@ -1,6 +1,5 @@
 package mk.ukim.finki.wp.emtlab1.web;
 
-
 import mk.ukim.finki.wp.emtlab1.model.domain.User;
 import mk.ukim.finki.wp.emtlab1.model.domain.enums.Role;
 import mk.ukim.finki.wp.emtlab1.repository.UserRepository;
@@ -38,9 +37,18 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.username(), request.password()));
+                        request.username(),
+                        request.password()
+                )
+        );
+
         String token = jwtTokenUtil.generateToken(auth.getName());
-        return ResponseEntity.ok(new AuthResponse(token));
+
+        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+
+        return ResponseEntity.ok(
+                new AuthResponse(token, user.getRole().name())
+        );
     }
 
     @PostMapping("/register")
@@ -48,13 +56,19 @@ public class AuthController {
         if (userRepository.findByUsername(request.username()).isPresent()) {
             return ResponseEntity.badRequest().build();
         }
+
         User user = new User(
                 request.username(),
                 passwordEncoder.encode(request.password()),
                 Role.ROLE_USER
         );
+
         userRepository.save(user);
+
         String token = jwtTokenUtil.generateToken(user.getUsername());
-        return ResponseEntity.ok(new AuthResponse(token));
+
+        return ResponseEntity.ok(
+                new AuthResponse(token, user.getRole().name())
+        );
     }
 }
