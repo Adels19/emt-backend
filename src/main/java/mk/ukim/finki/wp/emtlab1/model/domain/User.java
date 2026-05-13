@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import mk.ukim.finki.wp.emtlab1.model.domain.enums.Role;
+import mk.ukim.finki.wp.emtlab1.model.domain.enums.ViewPreference;
 
 @Entity
 @Table(name = "users")
@@ -27,6 +28,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @Enumerated(EnumType.STRING)
+    private ViewPreference viewPreference;
+
     public User() {}
 
     public User(String username, String password, Role role) {
@@ -34,6 +38,8 @@ public class User {
         this.password = password;
         this.role = role;
     }
+
+
 
     public Long getId() { return id; }
     public String getUsername() { return username; }
